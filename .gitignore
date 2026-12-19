@@ -1,0 +1,13 @@
+# תוצרי build
+bin/
+obj/
+
+# הגדרות אישיות של VS Code
+.vscode/
+
+# ריפו מקונן — מנוהל בנפרד
+Core/
+
+# קבצים עם הגדרות מקומיות (סודות)
+appsettings.*.local.json
+*.env

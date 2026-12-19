@@ -1,21 +1,20 @@
-using Book.Models;
+using BookModel = Book.Models.Book;
 using System.Collections.Generic;
 
-    namespace Book.Interfaces{}
-
-
-
-    public Interfaces IBookServices
+namespace Book.Interfaces
+{
+    public interface IBookServices
     {
-    List<Book> GetAll();
+        List<BookModel> GetAll();
 
-    Book Get(int id);
+        BookModel? Get(int id);
 
-    void Add(Book book);
+        void Add(BookModel book);
 
-    void Delete(int id);
+        void Delete(int id);
 
-    void Update(int id, Book book);
+        bool Update(int id, BookModel book);
 
-    int Count { get; }
+        int Count { get; }
     }
+}

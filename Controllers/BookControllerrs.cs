@@ -1,10 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using Book.Models;
-using Book.Services;
 using Book.Interfaces;
-
+using BookModel = Book.Models.Book;
 
 namespace core.Controllers;
 
@@ -12,76 +9,68 @@ namespace core.Controllers;
 [Route("api/[controller]")]
 public class BooksController : ControllerBase
 {
-private IBookServices bookServices ;
-        public BookController(IBookServices bookServices)
-        {
-            this.bookServices = bookServices;
-        }
+    private readonly IBookServices _bookServices;
 
+    public BooksController(IBookServices bookServices)
+    {
+        _bookServices = bookServices;
+    }
 
     // סוג 1: שליפת כל הרשימה
     // כתובת ה-URL תהיה: GET /api/books
     [HttpGet]
-    public ActionResult<IEnumerable<Book>> GetAll()=> bookService.GetAll();
-
-
-
+    public ActionResult<IEnumerable<BookModel>> GetAll() => _bookServices.GetAll();
 
     // סוג 2: שליפת פריט בודד לפי מזהה
     // כתובת ה-URL תהיה לדוגמה: GET /api/books/1
     [HttpGet("{id}")]
-    public ActionResult<Book> GetBookById(int id)
+    public ActionResult<BookModel> GetBookById(int id)
     {
-        var book = _books.bookService.get(id);
+        var book = _bookServices.Get(id);
 
-        if (book == null)
-        {
-            return NotFound(); 
-        }
+        if (book is null)
+            return NotFound();
 
-        return Ok(book); 
+        return Ok(book);
     }
 
-
-
-    [httpPost]
+    // סוג 3: הוספת פריט חדש
+    // כתובת ה-URL תהיה: POST /api/books
+    [HttpPost]
+    public IActionResult Create([FromBody] BookModel book)
     {
+        _bookServices.Add(book);
 
-        public IActionResult Create(Book book)
-        {
-          bookService.Add(book);
-            return CreatedAtAction(nameof(Create), new {id=book.Id}, book);
-        }
+        // CreatedAtAction מפנה לפעולה שקיימת (GetBookById), לא ל-Create
+        return CreatedAtAction(nameof(GetBookById), new { id = book.Id }, book);
     }
 
-
-
+    // סוג 4: עדכון פריט קיים
+    // כתובת ה-URL תהיה לדוגמה: PUT /api/books/1
     [HttpPut("{id}")]
-        public IActionResult Update(int id, Book book)
-        {
-            if (id != book.Id)
-                return BadRequest();
+    public IActionResult Update(int id, [FromBody] BookModel book)
+    {
+        if (id != book.Id)
+            return BadRequest();
 
-            var existingBook = bookService.Get(id);
-            if (existingBook is null)
-                return  NotFound();
+        var updated = _bookServices.Update(id, book);
+        if (!updated)
+            return NotFound();
 
-            bookService.Update(id, book);
+        return NoContent();
+    }
 
-            return NoContent();
-        }
+    // סוג 5: מחיקת פריט
+    // כתובת ה-URL תהיה לדוגמה: DELETE /api/books/1
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
+    {
+        var book = _bookServices.Get(id);
+        if (book is null)
+            return NotFound();
 
+        _bookServices.Delete(id);
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
-        {
-            var book = bookService.Get(id);
-            if (book is null)
-                return  NotFound();
-
-            bookService.Delete(id);
-
-            return Content(bookService.Count.ToString());
-        }
-        
+        return Content(_bookServices.Count.ToString());
+    }
 }

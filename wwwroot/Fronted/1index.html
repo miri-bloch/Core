@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>רשימת משתמשים</title>
+</head>
+<body>
+    <h1>רשימת משתמשים</h1>
+    <form id="login-form">
+        <input id="username" placeholder="שם משתמש" autocomplete="username" required>
+        <input id="password" type="password" placeholder="סיסמה" autocomplete="current-password" required>
+        <button type="submit">התחברות</button>
+        <button type="button" onclick="logout()">התנתקות</button>
+        <span id="login-status"></span>
+    </form>
+
+    <div id="user-list"></div>
+    <button onclick="loadUsers()">loadUsers</button>
+<button onclick="clearUsers()">clear</button>
+
+
+
+
+
+    <script>
+        // ה-token נשמר ב-localStorage ונשלח בכל בקשה מוגנת
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function login(event) {
+            event.preventDefault();
+
+            const credentials = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value
+            };
+
+            fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(credentials)
+                })
+                .then(async response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(token => {
+                    localStorage.setItem('token', token);
+                    document.getElementById('login-status').textContent = 'התחברת בהצלחה';
+                    loadUsers();
+                })
+                .catch(error => {
+                    console.error('Login failed:', error);
+                    document.getElementById('login-status').textContent = 'שם משתמש או סיסמה שגויים';
+                });
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            clearUsers();
+            document.getElementById('login-status').textContent = 'התנתקת';
+        }
+
+       // שולף את המשתמשים מה-API, שמקריא אותם מ-Data/user.json
+        function loadUsers() {
+            const token = getToken();
+            if (!token) {
+                document.getElementById('user-list').textContent = 'יש להתחבר קודם';
+                return;
+            }
+
+            fetch('/api/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                .then(response => {
+                    if (response.status === 401) {
+                        // הטוקן פג או לא תקין — מנקים ומבקשים התחברות מחדש
+                        logout();
+                        throw new Error('HTTP 401 — יש להתחבר מחדש');
+                    }
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(users => {
+                    const userList = document.getElementById('user-list');
+                    userList.innerHTML = '';
+
+                    users.forEach(user => {
+                        const userDiv = document.createElement('div');
+                        // ASP.NET Core ממיר שמות מאפיינים ל-camelCase כברירת מחדל,
+                        // לכן ה-JSON שמגיע מהשרת מכיל name / email (אות קטנה)
+                        userDiv.textContent = `Name: ${user.name}, Email: ${user.email}`;
+                        userList.appendChild(userDiv);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching user data:', error);
+                    document.getElementById('user-list').textContent = 'שגיאה בטעינת המשתמשים';
+                });
+        }
+
+        // ניקוי התצוגה בלבד (לא נוגע בקובץ)
+        function clearUsers() {
+            document.getElementById('user-list').innerHTML = '';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', login);
+
+        // טעינה אוטומטית של הרשימה ברגע שהעמוד נפתח (רק אם כבר יש טוקן)
+        document.addEventListener('DOMContentLoaded', () => {
+            if (getToken()) loadUsers();
+        });
+    </script>
+</body>
+</html>

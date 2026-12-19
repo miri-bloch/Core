@@ -8,6 +8,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- קובץ הנתונים מועתק לתיקיית הפלט כדי שיימצא בזמן ריצה -->
+    <None Update="Data\books.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Data\user.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

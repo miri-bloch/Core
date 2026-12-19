@@ -1,10 +1,22 @@
+namespace Book.Models;
+
 public class Book
 {
-    // משתנה סטטי ששומר את המספר הרץ ומתחיל ב-1
-    
+    // מונה סטטי שמייצר מזהים עוקבים לספרים שנוספים בזמן ריצה
     private static int _counter = 1;
-    public int Id { get; } = _counter++;
-    public string Title { get; set; }
-    public string Author { get; set; }
 
+    public int Id { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public string Author { get; set; } = string.Empty;
+
+
+    public static int NextId() => _counter++;
+
+    public static void EnsureNextIdAbove(int id)
+    {
+        if (id >= _counter)
+            _counter = id + 1;
+    }
 }

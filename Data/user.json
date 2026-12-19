@@ -1,0 +1,37 @@
+[
+  {
+    "Id": 1,
+    "Name": "שם מלא 1",
+    "Email": "user1@example.com",
+    "Username": "admin",
+    "Password": "t2026#18!"
+  },
+  {
+    "Id": 2,
+    "Name": "שם מלא 2",
+    "Email": "user2@example.com",
+    "Username": "user2",
+    "Password": "t2026#18!"
+  },
+  {
+    "Id": 3,
+    "Name": "שם מלא 3",
+    "Email": "user3@example.com",
+    "Username": "user3",
+    "Password": "t2026#18!"
+  },
+  {
+    "Id": 4,
+    "Name": "שם מלא 4",
+    "Email": "user4@example.com",
+    "Username": "user4",
+    "Password": "t2026#18!"
+  },
+  {
+    "Id": 5,
+    "Name": "שם מלא 5",
+    "Email": "user5@example.com",
+    "Username": "user5",
+    "Password": "t2026#18!"
+  }
+]

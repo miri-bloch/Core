@@ -1,66 +1,58 @@
-using Book.Models;
 using Book.Interfaces;
+using BookModel = Book.Models.Book;
 using System.Collections.Generic;
 using System.Linq;
-
+using System.Text.Json;
 
 namespace Book.Services
-
-
-public class BookServices : IBookServices
 {
+    public class BookServices : IBookServices
+    {
+        // הרשימה נטענת מקובץ ה-JSON (Data/books.json) בזמן יצירת השירות
+        private readonly List<BookModel> _books;
 
-        List<Book> Book { get; }
-        int nextId = 7;
-
-
-        public BookServices(){
-        Books = new list <Book>
-        { 
-         { new Book { Id = 1, Title = "תכנות מתקדם", Author = "ישראל ישראלי" },
-        new Book { Id = 2, Title = "מבני נתונים", Author = "שרה כהן" },
-        new Book { Id = 3, Title = "בסיסי נתונים ו-SQL", Author = "דוד לוי" },
-        new Book { Id = 4, Title = "פיתוח צד שרת ב-Node.js", Author = "רבקה פרץ" },
-        new Book { Id = 5, Title = "יסודות התכנות ב-C#", Author = "משה אברהמי" },
-        new Book { Id = 6, Title = "ארכיטקטורה של מערכות מידע", Author = "לאה גולדשטיין" } 
-        };
-        }
-
-        public List<Book> GetAll() =>books;
-        public Book get(int id)=> Books.FirstOrDefault;
-
-        public void Add(Book book){
-            Book.id=nextId++;
-            books.Add(book);
-        }
-        
-
-
-
-
-            public void Delete(int id)
-            {
-            var book = Get(id);
-            if(book is null)
-                return;
-
-            Books.Remove(book);
-            }
-
-
-
-        public void Update(int id, Book book)
+        public BookServices(IWebHostEnvironment env)
         {
-            var index = books.FindIndex(p => id == p.Id && p.Id == book.Id);
-            if(index == -1)
-                return;
+            var path = Path.Combine(env.ContentRootPath, "Data", "books.json");
 
-            books[index] = book;
+            var json = File.Exists(path) ? File.ReadAllText(path) : "[]";
+
+            _books = JsonSerializer.Deserialize<List<BookModel>>(json) ?? [];
+
+            // מונה המזהים ממשיך מהמזהה הגבוה ביותר שקיים בקובץ
+            if (_books.Count > 0)
+                BookModel.EnsureNextIdAbove(_books.Max(b => b.Id));
         }
 
-        public int Count => Book.Count();
+        public List<BookModel> GetAll() => _books;
 
+        public BookModel? Get(int id) => _books.FirstOrDefault(b => b.Id == id);
+
+        public void Add(BookModel book)
+        {
+            book.Id = BookModel.NextId();
+            _books.Add(book);
+        }
+
+        public void Delete(int id)
+        {
+            var book = Get(id);
+            if (book is null)
+                return;
+
+            _books.Remove(book);
+        }
+
+        public bool Update(int id, BookModel book)
+        {
+            var index = _books.FindIndex(b => b.Id == id);
+            if (index == -1)
+                return false;
+
+            _books[index] = book;
+            return true;
+        }
+
+        public int Count => _books.Count;
+    }
 }
-
-}
-
