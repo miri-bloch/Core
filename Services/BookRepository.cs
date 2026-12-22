@@ -2,56 +2,62 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using KsPizza.Interfaces;
-using KsPizza.Models;
+using Book.Interfaces;
+using BookModel = Book.Models.Book;
 using Microsoft.AspNetCore.Hosting;
 
 namespace Book.Services
-
-public class BookRepository : IBookRepository
 {
- public BookRepository(IWebHostEnvironment webHost)
+    public class BookRepository : IBookRepository
+    {
+        private readonly string _filePath;
+        private readonly List<BookModel> _books;
+
+        public BookRepository(IWebHostEnvironment webHost)
         {
-            filePath = Path.Combine(webHost.ContentRootPath, "Data", "Book.json");
-            using var jsonFile = File.OpenText(filePath);
-            books = JsonSerializer.Deserialize<List<Book>>(jsonFile.ReadToEnd(),
+            _filePath = Path.Combine(webHost.ContentRootPath, "Data", "books.json");
+
+            var json = File.Exists(_filePath) ? File.ReadAllText(_filePath) : "[]";
+
+            _books = JsonSerializer.Deserialize<List<BookModel>>(json,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-                ?? new List<Book>();
+                ?? new List<BookModel>();
         }
 
-        private void Save() => File.WriteAllText(filePath, JsonSerializer.Serialize(books));
+        private void Save() => File.WriteAllText(_filePath, JsonSerializer.Serialize(_books));
 
-        public Book Get(int id) => books.FirstOrDefault(b => b.Id == id);
+        public List<BookModel> GetAll() => _books;
 
+        public BookModel? Get(int id) => _books.FirstOrDefault(b => b.Id == id);
 
-        public void Add(Book book)
-             {
-            book.Id = books.Count == 0 ? 1 : books.Max(b => b.Id) + 1;;
-            books.Add(book);
+        public void Add(BookModel book)
+        {
+            book.Id = _books.Count == 0 ? 1 : _books.Max(b => b.Id) + 1;
+            _books.Add(book);
             Save();
-            }
+        }
 
-            public void Delete(int id)
-            {
+        public void Delete(int id)
+        {
             var book = Get(id);
             if (book is null)
                 return;
 
-            books.Remove(book);
+            _books.Remove(book);
             Save();
-            }
+        }
 
-            public void Update(Book book )
-            {
-            var index = books.FindIndex(b => b.Id == book.Id);
+        public void Update(int id, BookModel book)
+        {
+            var index = _books.FindIndex(b => b.Id == id);
             if (index == -1)
                 return;
 
-            books[index] = book;
+            book.Id = id;
+            _books[index] = book;
             Save();
-            }
+        }
 
-            public int Count => books.Count;
+        public int Count => _books.Count;
+    }
 }
-
-
