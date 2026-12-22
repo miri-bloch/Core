@@ -6,6 +6,6 @@ namespace Book.Interfaces
 {
     public interface IActiveUser
     {
-        User ActiveUser { get; }
+        User? ActiveUser { get; }
     }
 }

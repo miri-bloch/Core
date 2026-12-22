@@ -7,17 +7,18 @@ namespace Book.Services
 {
     public class ActiveUserService : IActiveUser
     {
-        public User ActiveUser { get; private set; }
+        // null כשאין משתמש מחובר (בקשה בלי טוקן תקין)
+        public User? ActiveUser { get; private set; }
 
         public ActiveUserService(IHttpContextAccessor context)
         {
             // ה-Claim נקרא מהטוקן שהוזן ב-JwtBearerMiddleware (lifetime אחרי ה-HTTP)
             var userId = context.HttpContext?.User?.FindFirst("Id");
-            if (userId != null)
+            if (userId != null && int.TryParse(userId.Value, out var id))
             {
                 ActiveUser = new User
                 {
-                    Id = int.Parse(userId.Value)
+                    Id = id
                 };
             }
         }
